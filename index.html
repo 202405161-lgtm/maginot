@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>마지노선 · 구리 → 다산</title>
+    <style>
+        :root {
+            --bg: #ffffff;
+            --surface: #f7f8fa;
+            --line: #eceef2;
+            --text: #191f28;
+            --sub: #6b7684;
+            --line8: #e6186c;
+            /* 8호선 포인트 컬러 */
+            --urgent: #e5484d;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px 20px 40px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+        }
+
+        .wrap {
+            max-width: 440px;
+            margin: 0 auto;
+        }
+
+        .clock {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .time {
+            font-size: 36px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .date {
+            font-size: 13px;
+            color: var(--sub);
+            margin-top: 4px;
+        }
+
+        .card {
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 14px;
+            background: var(--bg);
+        }
+
+        .route-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: var(--line8);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
+            margin-right: 6px;
+        }
+
+        .route-title {
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .refresh-btn {
+            border: 1px solid var(--line);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 12px;
+            padding: 6px 10px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .train-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .train-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 12px 14px;
+        }
+
+        .train-dir {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .train-pos {
+            font-size: 12px;
+            color: var(--sub);
+            margin-top: 2px;
+        }
+
+        .train-min {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--line8);
+            white-space: nowrap;
+        }
+
+        .status {
+            font-size: 12px;
+            color: var(--sub);
+            margin-top: 10px;
+            text-align: right;
+        }
+
+        .label {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input[type="number"] {
+            width: 84px;
+            padding: 8px 10px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            font-size: 15px;
+            text-align: right;
+        }
+
+        .skip-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-top: 1px solid var(--line);
+            font-size: 14px;
+        }
+
+        .skip-item:first-of-type {
+            border-top: 0;
+        }
+
+        .summary {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 18px;
+        }
+
+        .summary-big {
+            font-size: 20px;
+            font-weight: 700;
+            margin-top: 6px;
+        }
+
+        .urgent {
+            color: var(--urgent);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <div class="clock">
+            <div class="time" id="nowTime">--:--</div>
+            <div class="date" id="nowDate">-</div>
+        </div>
+
+        <div class="card">
+            <div class="route-head">
+                <div>
+                    <span class="badge">8호선</span>
+                    <span class="route-title">구리역 → 다산역</span>
+                </div>
+                <button class="refresh-btn" id="refreshBtn">새로고침</button>
+            </div>
+            <div class="train-list" id="trainList">
+                <div class="train-item">
+                    <div>
+                        <div class="train-dir">실시간 열차 불러오는 중...</div>
+                        <div class="train-pos">별내·동구릉 방면</div>
+                    </div>
+                    <div class="train-min">-</div>
+                </div>
+            </div>
+            <div class="status" id="updatedAt"></div>
+        </div>
+
+        <div class="card">
+            <div class="row" style="margin-bottom: 12px;">
+                <span class="label" style="margin:0;">집 → 구리역 도보 (분)</span>
+                <input type="number" id="walkMin" value="10" min="1" max="60" />
+            </div>
+            <div class="row">
+                <span class="label" style="margin:0;">아침 준비시간 (분)</span>
+                <input type="number" id="prepMin" value="30" min="5" max="120" />
+            </div>
+        </div>
+
+        <div class="card">
+            <span class="label">지각 위기 때 생략할 항목</span>
+            <div class="skip-item">
+                <label><input type="checkbox" class="skip" data-min="10" /> 머리 감기 (-10분)</label>
+            </div>
+            <div class="skip-item">
+                <label><input type="checkbox" class="skip" data-min="8" /> 머리 말리기 (-8분)</label>
+            </div>
+            <div class="skip-item">
+                <label><input type="checkbox" class="skip" data-min="12" /> 화장 (-12분)</label>
+            </div>
+        </div>
+
+        <div class="summary">
+            <div style="font-size:13px; color:var(--sub);">가장 가까운 탑승 가능 열차 기준</div>
+            <div class="summary-big" id="maginotResult">계산 중...</div>
+        </div>
+    </div>
+
+    <script>
+        let latestTrains = [];
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById("nowTime").textContent = now.toLocaleTimeString("ko-KR", {
+                hour: "2-digit", minute: "2-digit", hour12: false
+            });
+            document.getElementById("nowDate").textContent = now.toLocaleDateString("ko-KR", {
+                month: "long", day: "numeric", weekday: "short"
+            });
+        }
+
+        function calcMaginot() {
+            const walk = Number(document.getElementById("walkMin").value) || 0;
+            const prep = Number(document.getElementById("prepMin").value) || 0;
+            const saved = [...document.querySelectorAll(".skip:checked")]
+                .reduce((sum, el) => sum + (Number(el.dataset.min) || 0), 0);
+            const effectivePrep = Math.max(0, prep - saved);
+            const el = document.getElementById("maginotResult");
+
+            if (!latestTrains.length) {
+                el.textContent = "도착 정보 대기 중";
+                return;
+            }
+
+            // 집에서 역까지 걸어가는 시간 이후에 오는 첫 열차 찾기
+            const catchable = latestTrains.find((t) => Math.ceil(t.barvlDt / 60) >= walk);
+            if (!catchable) {
+                el.innerHTML = `<span class="urgent">곧 오는 열차는 도보(${walk}분)로 놓칠 수 있어요</span>`;
+                return;
+            }
+
+            const trainMin = Math.ceil(catchable.barvlDt / 60);
+            const leaveIn = trainMin - walk;
+            el.textContent = `${leaveIn}분 뒤 집 출발 (준비 ${effectivePrep}분 기준)`;
+        }
+
+        async function loadTrains() {
+            const listEl = document.getElementById("trainList");
+            const statusEl = document.getElementById("updatedAt");
+            try {
+                const res = await fetch("/.netlify/functions/subway");
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || "요청 실패");
+
+                latestTrains = data.trains || [];
+                if (!latestTrains.length) {
+                    listEl.innerHTML = `<div class="train-item"><div class="train-dir">현재 운행 중인 열차 정보가 없습니다</div><div class="train-min">-</div></div>`;
+                } else {
+                    listEl.innerHTML = latestTrains.slice(0, 3).map((t) => `
+            <div class="train-item">
+              <div>
+                <div class="train-dir">${t.trainLineNm || "별내 방면"}</div>
+                <div class="train-pos">${t.arvlMsg3 || ""}</div>
+              </div>
+              <div class="train-min">${t.arvlMsg2 || (Math.ceil(t.barvlDt / 60) + "분 후")}</div>
+            </div>
+          `).join("");
+                }
+                statusEl.textContent = `업데이트: ${new Date().toLocaleTimeString("ko-KR", {hour: "2-digit", minute: "2-digit", second: "2-digit"})}`;
+            } catch (e) {
+                listEl.innerHTML = `<div class="train-item"><div class="train-dir">Netlify에 올리면 실시간 정보가 표시돼요</div><div class="train-min">대기</div></div>`;
+                statusEl.textContent = e.message;
+            }
+            calcMaginot();
+        }
+
+        document.getElementById("refreshBtn").addEventListener("click", loadTrains);
+        ["walkMin", "prepMin"].forEach((id) => document.getElementById(id).addEventListener("input", calcMaginot));
+        document.querySelectorAll(".skip").forEach((el) => el.addEventListener("change", calcMaginot));
+
+        updateClock();
+        setInterval(updateClock, 1000);
+        loadTrains();
+        setInterval(loadTrains, 30000); // 30초마다 자동 새로고침
+    </script>
+</body>
+
+</html>
